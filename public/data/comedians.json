@@ -1155,7 +1155,8 @@
     "bio": "Olga Namer is a New York based stand-up comedian and actress who recently won the 2018 Ladies of Laughter competition. She has done a live taping for the Gotham Comedy VR show. She also hosts a show on BeTerrific TV called “3pm Wake Up Call\"",
     "venues": [
       "nycc"
-    ]
+    ],
+    "bio_stand": "Olga Namer is a New York based stand-up comedian and actress who recently won the 2018 Ladies of Laughter competition. She preforms all over the city and can be seen regularly at West Side Comedy Club and The Comic Strip. She also features at Governors Comedy Club, and has done a live taping for the Gotham Comedy VR show. Training includes all levels of UCB in sketch and Improv and has studied under world-renowned acting coach Susan Batson. Her work has been lauded in numerous articles and in the book Mastering Stand-Up. She also hosts a show on BeTerrific TV called 3pm Wake Up Call. Born in Brooklyn and raised in an orthodox Jewish home, Olga brings her unique point of view of life to her comedy that's been described as “funny, honest, authentic, and sarcastic.” Olga is currently working on her comedy hour about her unorthodox life."
   },
   {
     "name": "Dan LaMorte",
@@ -10178,7 +10179,8 @@
   },
   {
     "name": "Elijah Nevels",
-    "venues": []
+    "venues": [],
+    "bio_stand": "Elijah Nevels is a Cleveland, Ohio-born stand-up comedian and rising star who has quickly established himself as one of comedy’s most exciting young voices. He was recently named one of the 2026 Just For Laughs New Faces of Comedy and has appeared on BET’s Comic View, Paramount+, and Comedians Unleashed with Byron Allen, adding to an impressive list of television and comedy credits. A nationally touring comedian, Elijah headlines comedy clubs across the country and has shared the stage with some of the biggest names in comedy, including Gabriel “Fluffy” Iglesias, Ms. Pat, Roy Wood Jr., Adam Ray, Chad Daniels, and Bobby Lee, among others. With a rapidly growing following of 700,000 followers across social media, Elijah’s stand-up clips and comedy content have generated millions of views online. Known for his sharp storytelling, quick wit, and hilarious takes on family, everyday life, and growing up, Elijah has built a devoted audience both onstage and online. Starting stand-up at just 14 years old, Elijah has developed into a nationally touring headliner with a rapidly expanding profile in comedy, television, and social media. Comedy fans all across the country are falling in love with his fresh, relatable, family-friendly comedy—and so will you!"
   },
   {
     "name": "Craig Gass",
@@ -11614,6 +11616,10 @@
   },
   {
     "name": "Arnez J",
+    "venues": []
+  },
+  {
+    "name": "Connor King",
     "venues": []
   }
 ]
