@@ -11163,7 +11163,8 @@
     "name": "Mandal Man",
     "venues": [],
     "bio": "LATE SHOW WITH JIMMY FALLON, ADULT SWIM, NETFLIX IS A JOKE",
-    "tagline_cellar": "LATE SHOW WITH JIMMY FALLON, ADULT SWIM, NETFLIX IS A JOKE"
+    "tagline_cellar": "LATE SHOW WITH JIMMY FALLON, ADULT SWIM, NETFLIX IS A JOKE",
+    "photo_wiki": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Mandal_85_South_2026_%281%29.jpg/330px-Mandal_85_South_2026_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
   },
   {
     "name": "Joe Wong",
@@ -11625,6 +11626,10 @@
   },
   {
     "name": "Letterkenny",
+    "venues": []
+  },
+  {
+    "name": "Michael P Good",
     "venues": []
   }
 ]
