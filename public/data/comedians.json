@@ -8651,7 +8651,8 @@
   {
     "name": "Ron Funches",
     "venues": [],
-    "bio_wiki": "Ronald Kyle Funches is an American comedian and actor. From 2014 to 2016, Funches starred as a regular on the NBC series Undateable, and in 2015, began performing as a voice actor on such series as BoJack Horseman, The Adventures of Puss in Boots, and Adventure Time. He subsequently voiced Cooper in"
+    "bio_wiki": "Ronald Kyle Funches is an American comedian and actor. From 2014 to 2016, Funches starred as a regular on the NBC series Undateable, and in 2015, began performing as a voice actor on such series as BoJack Horseman, The Adventures of Puss in Boots, and Adventure Time. He subsequently voiced Cooper in",
+    "tagline_cellar": "LOOT, TROLLS, INSIDE OUT 2"
   },
   {
     "name": "Bobby St. Petersburg",
@@ -11227,7 +11228,8 @@
   },
   {
     "name": "Rohan Joshi",
-    "venues": []
+    "venues": [],
+    "bio_wiki": "Rohan Joshi is a comedian and YouTuber. He was one of founding members of the creative agency All India Bakchod. Often considered as one of the best comedians in India, Joshi has scripted and starred in several YouTube sketches for All India Bakchod, and was one of the co-creators of the satirical news comedy show On Air With AIB. Now, he runs his own YouTube channel and makes reaction videos with Tanmay Bhat. He is also known to have worked as a teacher at Jai Hind College."
   },
   {
     "name": "Pranit More",
@@ -11638,6 +11640,28 @@
   },
   {
     "name": "Michael Good",
+    "venues": []
+  },
+  {
+    "name": "Greg Warren",
+    "venues": [],
+    "bio": "\"COMEDY CENTRAL PRESENTS\", \"THE LATE LATE SHOW\", \"LAST COMIC STANDING\"",
+    "tagline_cellar": "\"COMEDY CENTRAL PRESENTS\", \"THE LATE LATE SHOW\", \"LAST COMIC STANDING\""
+  },
+  {
+    "name": "Heming Ge",
+    "venues": []
+  },
+  {
+    "name": "Vanessa Hollingshead",
+    "venues": []
+  },
+  {
+    "name": "Ryan O'Toole",
+    "venues": []
+  },
+  {
+    "name": "Julie Kim",
     "venues": []
   }
 ]
