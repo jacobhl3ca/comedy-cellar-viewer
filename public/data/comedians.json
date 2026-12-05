@@ -11234,7 +11234,8 @@
   },
   {
     "name": "Pranit More",
-    "venues": []
+    "venues": [],
+    "bio_wiki": "Pranit More born is an Indian stand-up comedian, television personality and former radio jockey. He is noted for his observational humor rooted in Indian daily life and culture, and rose to mainstream fame as a contestant in Bigg Boss 19."
   },
   {
     "name": "Peter Antoniou",
@@ -11672,6 +11673,10 @@
   },
   {
     "name": "Matt Wayne",
+    "venues": []
+  },
+  {
+    "name": "Elizabeth Becz",
     "venues": []
   }
 ]
