@@ -10603,7 +10603,7 @@
   {
     "name": "Joe Briggs",
     "venues": [],
-    "bio_wiki": "John Irving Bloom, known by the stage name Joe Bob Briggs, is an American syndicated film critic, writer, actor, comic performer, and horror host. He is known for having hosted Joe Bob's Drive-in Theater on The Movie Channel from 1986 to 1996, the TNT series MonsterVision from 1996 to 2000, and The Last Drive-in with Joe Bob Briggs on Shudder beginning in 2018. In 2019, he was named the Rondo Hatton Classic Horror Awards' Monster Kid of the Year, and in 2023 was inducted into the Rondo Hatton Awards' Monster Kid Hall of Fame."
+    "bio_wiki": "John Irving Bloom, known by the stage name Joe Bob Briggs, is an American syndicated film critic, writer, actor, comic performer, and horror host. He is known for having hosted Joe Bob's Drive-in Theater on The Movie Channel from 1986 to 1996, the TNT series MonsterVision from 1996 to 2000, and The "
   },
   {
     "name": "Jenna Sherriton",
@@ -11712,6 +11712,14 @@
   },
   {
     "name": "Zach Vandegrift",
+    "venues": []
+  },
+  {
+    "name": "Dan Lamorte",
+    "venues": []
+  },
+  {
+    "name": "Tristian Bowling",
     "venues": []
   }
 ]
