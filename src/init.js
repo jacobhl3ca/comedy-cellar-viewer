@@ -561,12 +561,15 @@ function resetToHome() {
   const THRESHOLD = 70;
   const MAX_PULL = 110;
   let startY = 0;
+  let startX = 0;
   let pulling = false;
   let pullingClass = false;
   let pullDistance = 0;
   let refreshing = false;
   let pendingDy = null;
   let rafId = 0;
+  let refreshStartedAt = 0;
+  const STRIP_SEL = '.venue-source-tabs, .day-tabs';
 
   function isScrollLocked() {
     // PTR should only fire when the main page is at the top.
@@ -617,14 +620,21 @@ function resetToHome() {
     if (window.scrollY > 0) { pulling = false; return; }
     if (isScrollLocked()) { pulling = false; return; }
     if (e.target.closest('.modal-overlay, .calendar-popup, .expanded-card, .comedian-bio-panel')) { pulling = false; return; }
+    // A touch that starts in a horizontal strip is a sideways scroll, never a pull.
+    if (e.target.closest(STRIP_SEL)) { pulling = false; return; }
     startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
     pulling = true;
     pullDistance = 0;
   }, { passive: true });
 
   document.addEventListener('touchmove', (e) => {
     if (!pulling || refreshing) return;
-    pendingDy = e.touches[0].clientY - startY;
+    const dy = e.touches[0].clientY - startY;
+    const dx = e.touches[0].clientX - startX;
+    // More sideways than down: give the gesture back to the page.
+    if (Math.abs(dx) > Math.abs(dy)) { resetPull(); return; }
+    pendingDy = dy;
     if (!rafId) rafId = requestAnimationFrame(applyPull);
   }, { passive: true });
 
@@ -632,6 +642,10 @@ function resetToHome() {
     if (!pulling || refreshing) { pulling = false; return; }
     if (pullDistance >= THRESHOLD) {
       refreshing = true;
+      refreshStartedAt = Date.now();
+      setTimeout(() => {
+        if (refreshing && Date.now() - refreshStartedAt >= 15000) console.warn('pull-to-refresh: still refreshing after 15s');
+      }, 15000);
       pulling = false;
       if (pullingClass) {
         indicator.classList.remove('pulling');
