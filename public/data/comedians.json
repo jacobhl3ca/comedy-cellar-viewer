@@ -5029,7 +5029,8 @@
     ],
     "stand_profile": "https://thestandnyc.com/comedians/ryan-beck",
     "bio_stand": "Ryan Beck is a New York City based comedian from St. Louis, Missouri. Ryan is a regular at the Comedy Cellar in New York and his stand up has been featured on Comedy Central. Ryan has also performed in the New York Comedy Festival, Brooklyn Comedy Festival, and Limestone Comedy Festival. Ryan is a former digital creator for Comedy Central and has appeared on MTV’s Girl Code, Comedy Central’s Alternatino, This Week At The Comedy Cellar, and The Daily Show with Jon Stewart. He's been heard on The Bob and Tom Show and Sirius XM. As a writer, he’s contributed to the Comedy Central Roasts of Bob Saget, Roseanne Barr and James Franco and The Road to Roast Battle. Ryan has also written for the Snapchat original animated series Death Hacks. He has written and produced his web series #RyanBeckShow and the interactive short film We Need To Talk. He is a graduate of the University of Missouri.",
-    "photo_stand": "https://thestandnyc.com/images/comedians/_square/ryanbeck.jpg"
+    "photo_stand": "https://thestandnyc.com/images/comedians/_square/ryanbeck.jpg",
+    "tagline_cellar": "From Comedy Central"
   },
   {
     "name": "Ryan Long",
@@ -11670,7 +11671,8 @@
   {
     "name": "Morgan Jay",
     "venues": [],
-    "bio_stand": "Morgan Jay is a first generation American performer based out of Los Angeles. Originally from New Jersey, he started his career in NYC where he attended the Tisch School of the Arts. Morgan has managed to create a unique performance that touches comedy and music fans alike with his melodic tunes derived from his love for classic RnB and Bossanova. Morgan was a semifinalist on NBC’s Bring the Funny, a featured performer in the 2021 ViacomCBS Showcase, and a featured performer of the Comedy Central Digital Team. He has performed at numerous comedy festivals including the SF Sketchfest, Laughing Skull Comedy Fest and was a finalist at the 2019 Big Sky Comedy Fest. Morgan has taken home first prize at the 2012 Westside Comedy Showdown, 2018 Ventura Comedy Festival and 2019 Antelope Valley Comedy Festival. He also won 1st Prize for best comedy/novelty song in the International Songwriting Competition which received over 16,000 submissions."
+    "bio_stand": "Morgan Jay is a first generation American performer based out of Los Angeles. Originally from New Jersey, he started his career in NYC where he attended the Tisch School of the Arts. Morgan has managed to create a unique performance that touches comedy and music fans alike with his melodic tunes derived from his love for classic RnB and Bossanova. Morgan was a semifinalist on NBC’s Bring the Funny, a featured performer in the 2021 ViacomCBS Showcase, and a featured performer of the Comedy Central Digital Team. He has performed at numerous comedy festivals including the SF Sketchfest, Laughing Skull Comedy Fest and was a finalist at the 2019 Big Sky Comedy Fest. Morgan has taken home first prize at the 2012 Westside Comedy Showdown, 2018 Ventura Comedy Festival and 2019 Antelope Valley Comedy Festival. He also won 1st Prize for best comedy/novelty song in the International Songwriting Competition which received over 16,000 submissions.",
+    "tagline_cellar": "NETFLIX, NBC, APPLE"
   },
   {
     "name": "Matt Wayne",
@@ -11811,6 +11813,44 @@
   },
   {
     "name": "Danno Carter",
+    "venues": []
+  },
+  {
+    "name": "Vladimir  Caamano",
+    "venues": [],
+    "bio": "FROM  CBS's \"TOMMY\", FROM JIMMY KIMMEL LIVE, HBO, VERIETY'S ONE OF THE TOP COMICS TO WATCH, NBC STANDUP FOR DIVERSITY FINALIST",
+    "tagline_cellar": "FROM  CBS's \"TOMMY\", FROM JIMMY KIMMEL LIVE, HBO, VERIETY'S ONE OF THE TOP COMICS TO WATCH, NBC STANDUP FOR DIVERSITY FINALIST"
+  },
+  {
+    "name": "Matt McCoy",
+    "venues": []
+  },
+  {
+    "name": "Kimberly Dinaro",
+    "venues": []
+  },
+  {
+    "name": "Eliot Thompson",
+    "venues": []
+  },
+  {
+    "name": "Soo Ra",
+    "venues": []
+  },
+  {
+    "name": "Tom Zappia",
+    "venues": []
+  },
+  {
+    "name": "Stewart Fullerton",
+    "venues": []
+  },
+  {
+    "name": "Crenshaw White",
+    "venues": []
+  },
+  {
+    "name": "Paula J Leon",
     "venues": []
   }
 ]
