@@ -560,9 +560,11 @@ function resetToHome() {
   }
   const THRESHOLD = 70;
   const MAX_PULL = 110;
+  const AXIS_SLOP = 10; // px a finger moves before the gesture is a pull or a sideways swipe
   let startY = 0;
   let startX = 0;
   let pulling = false;
+  let isPull = false;
   let pullingClass = false;
   let pullDistance = 0;
   let refreshing = false;
@@ -625,6 +627,7 @@ function resetToHome() {
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     pulling = true;
+    isPull = false;
     pullDistance = 0;
   }, { passive: true });
 
@@ -632,8 +635,13 @@ function resetToHome() {
     if (!pulling || refreshing) return;
     const dy = e.touches[0].clientY - startY;
     const dx = e.touches[0].clientX - startX;
-    // More sideways than down: give the gesture back to the page.
-    if (Math.abs(dx) > Math.abs(dy)) { resetPull(); return; }
+    if (!isPull) {
+      // The first pixels of a finger point anywhere: choose after AXIS_SLOP, once.
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_SLOP) return;
+      // More sideways than down: give the gesture back to the page.
+      if (Math.abs(dx) > Math.abs(dy)) { resetPull(); return; }
+      isPull = true;
+    }
     pendingDy = dy;
     if (!rafId) rafId = requestAnimationFrame(applyPull);
   }, { passive: true });
