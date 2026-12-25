@@ -5,6 +5,19 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # Security fixes come as two PRs at most, not one per package. Dependabot stops at
+    # 10 open security PRs, so one PR per package can block the later fixes. Major steps
+    # have their own group: they need a person, and they must not hold up the small ones.
+    groups:
+      security-minor-patch:
+        applies-to: security-updates
+        update-types:
+          - "minor"
+          - "patch"
+      security-major:
+        applies-to: security-updates
+        update-types:
+          - "major"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

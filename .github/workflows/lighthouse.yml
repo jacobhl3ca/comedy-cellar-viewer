@@ -21,7 +21,7 @@ jobs:
           npx --yes serve -l 3000 public &
           npx --yes wait-on -t 60000 http://localhost:3000/
       - name: Run Lighthouse
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           urls: http://localhost:3000/
           uploadArtifacts: true
