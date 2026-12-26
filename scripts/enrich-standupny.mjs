@@ -116,6 +116,8 @@ const eventId = url => (String(url).match(/events\/(\d+)/) || [])[1] || '';
 const main = async () => {
   const shows = await scrapeStandupNY();
   const enrichment = {};
+  let saved = {};
+  try { saved = JSON.parse(readFileSync(OUT, 'utf8')); } catch {}
   for (const show of shows) {
     const id = eventId(show.url);
     if (!id) continue;
@@ -124,10 +126,12 @@ const main = async () => {
     const names = [...new Map([...base, ...ocrNames].map(n => [n.toLowerCase(), n])).values()];
     if (!names.length) continue;
     const photos = {};
-    for (const n of names) { const p = await resolvePhoto(n); if (p) photos[n] = p; }
+    for (const n of names) { const p = (await resolvePhoto(n)) || saved[id]?.photos?.[n]; if (p) photos[n] = p; }
     enrichment[id] = { comedians: names, photos };
     console.log(`  ${show.date} ${show.title.slice(0, 40)} -> [${names.join(', ')}] (${Object.keys(photos).length} photos)`);
   }
+  // VenuePilot can answer with an error or an empty list: keep the saved names and stop.
+  if (!Object.keys(enrichment).length && Object.keys(saved).length) throw new Error('0 shows with names; the saved file stays');
   writeFileSync(OUT, JSON.stringify(enrichment, null, 2) + '\n');
   console.log(`Wrote ${OUT} (${Object.keys(enrichment).length} shows)`);
   if (process.argv.includes('--commit')) {
