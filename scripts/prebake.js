@@ -21,7 +21,7 @@ const path = require('path');
 // Union Hall has no bio/photo enrichment, so reuse the live scraper as-is.
 // applyStandupnyEnrichment merges the committed poster-OCR names/photos.
 const { scrapeUnionHall, applyStandupnyEnrichment, nyccExtractLineup, nyccDecode: _nyccDecode, todayNY, datesNY, monthsNY } = require('../lib/club-scrapers');
-const { writeShowCache } = require('./lib/keep-last-good');
+const { writeShowCache, writeAvailabilityCache } = require('./lib/keep-last-good');
 
 
 const ROOT = path.resolve(__dirname, '..');
@@ -1125,10 +1125,8 @@ async function main() {
   bake('big-shows-cache.json', bigShowEvents, 'seatgeek.com+ticketmaster.com', 'events');
 
   // Availability — sold out status per show per day
-  fs.writeFileSync(path.join(CACHE_DIR, 'availability-cache.json'), JSON.stringify({
-    availability, prebaked: new Date().toISOString()
-  }) + '\n');
-  const totalSoldOut = Object.values(availability).flat().filter(s => s.soldout).length;
+  const savedAvailability = writeAvailabilityCache(CACHE_DIR, 'availability-cache.json', availability, { log });
+  const totalSoldOut = Object.values(savedAvailability).flat().filter(s => s.soldout).length;
   log(`Saved availability-cache.json (${totalSoldOut} sold out)`);
 
   // Capture this run's shows into the append-only past-shows archive (public/data/archive/).

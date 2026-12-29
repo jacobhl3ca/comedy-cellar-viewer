@@ -49,4 +49,23 @@ function writeShowCache(cacheDir, file, list, { listKey = 'shows', source, now =
   return { kept: !!kept, count: shows.length };
 }
 
-module.exports = { keepLastGood, writeShowCache, todayInNY };
+// The sold-out check is keyed by date, not a list. When it comes back with no day at
+// all, keep the last good one: {} turns every "Sold Out" show back into "Reserve".
+function writeAvailabilityCache(cacheDir, file, fresh, { now = new Date(), log = () => {} } = {}) {
+  const full = path.join(cacheDir, file);
+  let out = { availability: fresh, prebaked: now.toISOString() };
+  if (!Object.keys(fresh).length) {
+    let prev = null;
+    try { prev = JSON.parse(fs.readFileSync(full, 'utf8')); } catch {}
+    const today = todayInNY(now);
+    const days = Object.entries(prev?.availability || {}).filter(([date]) => date >= today);
+    if (days.length) {
+      out = { availability: Object.fromEntries(days), prebaked: prev.prebaked, keptFrom: prev.keptFrom || prev.prebaked };
+      log(`${file}: check returned 0 days, KEPT last good one (${days.length} days from ${out.keptFrom})`);
+    }
+  }
+  fs.writeFileSync(full, JSON.stringify(out) + '\n');
+  return out.availability;
+}
+
+module.exports = { keepLastGood, writeShowCache, writeAvailabilityCache, todayInNY };

@@ -137,3 +137,21 @@ test('kept shows add no duplicate rows to the past-shows archive', (t) => {
   bakeOffline(dir);
   assert.equal(archivedGotham(), 3, 'a second failed bake must not add the kept shows again');
 });
+
+test('a failed sold-out check keeps the last good one, minus past days', (t) => {
+  const today = todayNY();
+  const row = [{ time: '19:00:00', description: 'Village Underground', soldout: true, seatsLeft: 0 }];
+  const dir = makeSandbox({
+    'availability-cache.json': {
+      availability: { [addDays(today, -1)]: row, [today]: row, [addDays(today, 3)]: row },
+      prebaked: OLD_STAMP,
+    },
+  });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  bakeOffline(dir);
+  const a = readCache(dir, 'availability-cache.json');
+  assert.deepEqual(a.availability, { [today]: row, [addDays(today, 3)]: row });
+  assert.equal(a.prebaked, OLD_STAMP);
+  assert.equal(a.keptFrom, OLD_STAMP);
+});
