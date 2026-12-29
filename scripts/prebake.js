@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 // Union Hall has no bio/photo enrichment, so reuse the live scraper as-is.
 // applyStandupnyEnrichment merges the committed poster-OCR names/photos.
-const { scrapeUnionHall, applyStandupnyEnrichment, nyccExtractLineup, nyccDecode: _nyccDecode } = require('../lib/club-scrapers');
+const { scrapeUnionHall, applyStandupnyEnrichment, nyccExtractLineup, nyccDecode: _nyccDecode, todayNY, datesNY, monthsNY } = require('../lib/club-scrapers');
 const { writeShowCache } = require('./lib/keep-last-good');
 
 
@@ -263,12 +263,7 @@ async function scrapeCellar() {
   const comedians = new Map(); // name -> { photoUrl, tagline }
   const batchResults = {}; // dateStr -> raw API response (saved as static JSON)
 
-  const dates = [];
-  for (let i = 0; i < 30; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() + i);
-    dates.push(d.toISOString().split('T')[0]);
-  }
+  const dates = datesNY(0, 30);
 
   for (const dateStr of dates) {
     try {
@@ -622,18 +617,12 @@ function _nyccParseCalendar(html) {
 async function scrapeNYCC() {
   log('Scraping NY Comedy Club...');
   try {
-    const now = new Date();
-    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const months = [
-      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`,
-      `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`,
-    ];
-    const pages = await Promise.all(months.map(m =>
+    const pages = await Promise.all(monthsNY().map(m =>
       fetchText(`https://newyorkcomedyclub.com/calendar/${m}`).catch(() => '')
     ));
     const all = pages.flatMap(_nyccParseCalendar);
     // The month calendar includes days already past — drop them.
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayStr = todayNY();
     const seen = new Set();
     const shows = all
       .filter(s => s.date >= todayStr)
@@ -1018,13 +1007,7 @@ async function scrapeAvailability() {
     // rendered as "Reserve" — the UI can't tell "not sold out" from "never checked".
     // The reservation API answers well past 30 days (verified out to ~60), so the
     // window is now the lineup window; days the API has no shows for come back [].
-    const dates = [];
-    const now = new Date();
-    for (let i = 0; i < AVAILABILITY_DAYS; i++) {
-      const d = new Date(now);
-      d.setDate(now.getDate() + i);
-      dates.push(d.toISOString().split('T')[0]);
-    }
+    const dates = datesNY(0, AVAILABILITY_DAYS);
 
     const results = {};
     const failed = [];

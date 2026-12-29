@@ -1,4 +1,5 @@
 const https = require('https');
+const { datesNY } = require('../lib/club-scrapers');
 
 // Batch endpoint: fetches multiple days in one serverless invocation
 // GET /api/lineup-batch?days=7  (default 7, max 14)
@@ -16,14 +17,7 @@ module.exports = async (req, res) => {
   const days = Math.min(Math.max(parseInt(req.query.days) || 7, 1), 60);
   const skip = Math.min(Math.max(parseInt(req.query.skip) || 0, 0), 59);
 
-  // Generate date strings
-  const dates = [];
-  const now = new Date();
-  for (let i = skip; i < days; i++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() + i);
-    dates.push(d.toISOString().split('T')[0]);
-  }
+  const dates = datesNY(skip, days);
 
   // Fetch all days in parallel from Comedy Cellar
   const results = {};
