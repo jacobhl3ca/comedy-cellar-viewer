@@ -72,7 +72,11 @@ function getDateRange() {
   return dates;
 }
 
-function formatDateParam(d) { return d.toISOString().split('T')[0]; }
+// Local date parts, not toISOString(): that is the UTC date, which is already tomorrow
+// after 7 PM in New York, so tonight's shows left the page and each tab was a day off.
+function formatDateParam(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 function getDayName(d) { return d.toLocaleDateString('en-US', { weekday: 'short' }); }
 function getDateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
 // Schedule-section header. Append the year for non-current-year dates so
