@@ -10,3 +10,8 @@ test('a "w/" bill keeps its first name', () => {
   assert.deepEqual(nyccExtractLineup('Story Warz w/ Big Al Foxtrot, Gus G Golf + Special Guests'),
     ['Big Al Foxtrot', 'Gus G Golf']);
 });
+
+test('"Hosted by" splits the last comic from the host', () => {
+  assert.deepEqual(nyccExtractLineup('The 30/30 Series ft: Hal Hotel + Ida India Hosted by Jo Juliet'),
+    ['Hal Hotel', 'Ida India', 'Jo Juliet']);
+});
