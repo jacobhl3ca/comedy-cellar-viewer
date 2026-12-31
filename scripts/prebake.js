@@ -21,7 +21,7 @@ const path = require('path');
 // Union Hall has no bio/photo enrichment, so reuse the live scraper as-is.
 // applyStandupnyEnrichment merges the committed poster-OCR names/photos.
 const { scrapeUnionHall, applyStandupnyEnrichment, nyccExtractLineup, nyccDecode: _nyccDecode } = require('../lib/club-scrapers');
-const { writeShowCache } = require('./lib/keep-last-good');
+const { writeShowCache, todayInNY } = require('./lib/keep-last-good');
 
 
 const ROOT = path.resolve(__dirname, '..');
@@ -1003,17 +1003,42 @@ function isGenericBio(bio) {
 const AVAILABILITY_DAYS = 30;
 const AVAILABILITY_CONCURRENCY = 6;
 
+// One getShows row → our row, by the rule the club's own page uses since 2026-12-28
+// (reservation-v5/js/rules.js). `totalGuests` is gone; `available` is the seat count
+// and comes only with some shows. No count = not sold out. A show with a `forwardUrl`
+// is sold in the club's shop: it carries max 1 / available 0, which is not a count.
+function toAvailability(s) {
+  const forwarded = typeof s.forwardUrl === 'string' && s.forwardUrl.trim() !== '';
+  const counted = !forwarded && Number.isFinite(s.available);
+  return {
+    time: s.time,
+    description: s.description,
+    soldout: !forwarded && (!!s.soldout || (counted && s.available < 1)),
+    seatsLeft: counted ? Math.max(0, s.available) : null,
+    cover: s.cover,
+    timestamp: s.timestamp
+  };
+}
+
+// What to write to availability-cache.json. An empty scrape keeps the last good days,
+// minus past ones, with the old `prebaked` stamp so ~/scripts/tonightnyc-health.py
+// still flags it. Same idea as scripts/lib/keep-last-good.js, for a date-keyed object.
+function availabilityCache(prev, fresh, now = new Date()) {
+  const hasShows = days => Object.values(days || {}).some(d => Array.isArray(d) && d.length);
+  if (!hasShows(fresh)) {
+    const today = todayInNY(now);
+    const kept = Object.fromEntries(Object.entries(prev?.availability || {}).filter(([date]) => date >= today));
+    if (hasShows(kept)) {
+      return { availability: kept, prebaked: prev.prebaked, keptFrom: prev.keptFrom || prev.prebaked };
+    }
+  }
+  return { availability: fresh, prebaked: now.toISOString() };
+}
+
 async function scrapeAvailability() {
   try {
-    // Step 1: Get auth token from reservation page
-    const page = await fetch('https://www.comedycellar.com/reservations-newyork/');
-    const html = page.toString();
-    const configMatch = html.match(/ccgrfConfig\s*=\s*(\{.*?\});/s);
-    if (!configMatch) { log('Availability: could not extract cca token'); return {}; }
-    const config = JSON.parse(configMatch[1]);
-    const { cca, created } = config;
-
-    // Step 2: Fetch availability for the same 30-day window scrapeCellar() covers.
+    // getShows needs no token since the club's 2026-12-28 page change.
+    // Fetch availability for the same 30-day window scrapeCellar() covers.
     // It used to stop at 7 days, which meant every show from day 8 onward silently
     // rendered as "Reserve" — the UI can't tell "not sold out" from "never checked".
     // The reservation API answers well past 30 days (verified out to ~60), so the
@@ -1036,19 +1061,12 @@ async function scrapeAvailability() {
         try {
           const resp = await fetchPost(
             'https://www.comedycellar.com/reservations/api/getShows',
-            { date: dateStr },
-            { 'X-Code-Localize': cca, 'X-Page-Creation': String(created) }
+            { date: dateStr }
           );
           const data = JSON.parse(resp.toString());
-          const shows = data?.data?.showInfo?.shows || [];
-          results[dateStr] = shows.map(s => ({
-            time: s.time,
-            description: s.description,
-            soldout: s.soldout || (s.max - s.totalGuests < 1),
-            seatsLeft: Math.max(0, s.max - s.totalGuests),
-            cover: s.cover,
-            timestamp: s.timestamp
-          }));
+          const shows = data?.data?.showInfo?.shows;
+          if (!Array.isArray(shows)) throw new Error(`no show list in the answer (${String(data?.message).slice(0, 80)})`);
+          results[dateStr] = shows.map(toAvailability);
         } catch (e) {
           // Leave the key absent instead of writing []. An empty array reads as
           // "checked, nothing sold out"; absent reads as "not checked", which is
@@ -1142,11 +1160,14 @@ async function main() {
   bake('big-shows-cache.json', bigShowEvents, 'seatgeek.com+ticketmaster.com', 'events');
 
   // Availability — sold out status per show per day
-  fs.writeFileSync(path.join(CACHE_DIR, 'availability-cache.json'), JSON.stringify({
-    availability, prebaked: new Date().toISOString()
-  }) + '\n');
-  const totalSoldOut = Object.values(availability).flat().filter(s => s.soldout).length;
-  log(`Saved availability-cache.json (${totalSoldOut} sold out)`);
+  const availabilityPath = path.join(CACHE_DIR, 'availability-cache.json');
+  let prevAvailability = null;
+  try { prevAvailability = JSON.parse(fs.readFileSync(availabilityPath, 'utf8')); } catch {}
+  const availabilityOut = availabilityCache(prevAvailability, availability);
+  fs.writeFileSync(availabilityPath, JSON.stringify(availabilityOut) + '\n');
+  const totalSoldOut = Object.values(availabilityOut.availability).flat().filter(s => s.soldout).length;
+  log(`Saved availability-cache.json (${totalSoldOut} sold out)` +
+      (availabilityOut.keptFrom ? `: scrape returned 0, KEPT last good list from ${availabilityOut.keptFrom}` : ''));
 
   // Capture this run's shows into the append-only past-shows archive (public/data/archive/).
   // Wrapped so an archive hiccup never fails the nightly bake.
