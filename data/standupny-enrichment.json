@@ -41,10 +41,10 @@
       "The Maze"
     ],
     "photos": {
-      "Elyse Delucci": "https://thestandnyc.com/images/comedians/_square/elysed.jpg",
-      "Seth Herzog": "https://thestandnyc.com/images/comedians/_square/Thumbnail%2BSeth%2BInterview.jpg",
-      "Chase Durousseau": "https://thestandnyc.com/images/comedians/_square/chase.jpeg",
-      "Carmen Lagala": "https://thestandnyc.com/images/comedians/_square/carmen_lagala.jpg",
+      "Elyse Delucci": "https://www.newyorkcomedyclub.com/img/comedians/ElyseDeLucci-Headshot-301e0da2-main-image.png",
+      "Seth Herzog": "https://www.newyorkcomedyclub.com/img/comedians/Seth-Headshot-b7fd0a6a-main-image.jpg",
+      "Chase Durousseau": "https://www.newyorkcomedyclub.com/img/comedians/image0-12-8f8f0876-main-image.jpg",
+      "Carmen Lagala": "https://www.newyorkcomedyclub.com/img/imagetest/carmen-lagala-jpg-f9a20c21-carmen-lagala-jpg.jpg",
       "Bret Raybould": "https://thestandnyc.com/images/comedians/_square/raybould_1.jpg"
     }
   },
@@ -87,10 +87,10 @@
       "Sekou Ali"
     ],
     "photos": {
-      "Ariel Elias": "https://thestandnyc.com/images/comedians/_square/Ariel%2BPromo%2B1.png",
-      "Aaron Berg": "https://thestandnyc.com/images/comedians/_square/Aaron_Berg.jpg",
+      "Ariel Elias": "https://www.newyorkcomedyclub.com/img/imagetest/ariel-elias-headshot-1-jpg-806b0f49-ariel-elias-headshot-1-jpg.jpg",
+      "Aaron Berg": "https://www.newyorkcomedyclub.com/img/comedians/image0-13-90c8086d-main-image.jpg",
       "Tom Cotter": "https://www.newyorkcomedyclub.com/img/imagetest/tomcotter-jpg-c9a40af4-tomcotter-jpg.jpg",
-      "Marion Grodin": "https://thestandnyc.com/images/comedians/_square/mariongrodin.jpg"
+      "Marion Grodin": "https://www.newyorkcomedyclub.com/img/comedians/marion-7a88082d-main-image.jpg"
     }
   },
   "211131": {
@@ -100,7 +100,7 @@
     ],
     "photos": {
       "Brian Scolaro": "https://www.newyorkcomedyclub.com/img/comedians/brian-scolaro-c7d20aec-main-image.jpg",
-      "Katie Blunt": "https://thestandnyc.com/images/comedians/_square/katieblunt.jpg"
+      "Katie Blunt": "https://www.newyorkcomedyclub.com/img/imagetest/katie-blunt-jpg-d2660b30-katie-blunt-jpg.jpg"
     }
   },
   "211133": {
@@ -113,8 +113,16 @@
     "photos": {
       "Thash Mose": "https://thestandnyc.com/images/comedians/_square/Thash%2BMose%2BComic%2BHeadshot.jpg",
       "Bret Raybould": "https://thestandnyc.com/images/comedians/_square/raybould_1.jpg",
-      "Feraz Shere": "https://thestandnyc.com/images/comedians/_square/ferazshere.jpg",
-      "Patrick Haggerty": "https://thestandnyc.com/images/comedians/_square/haggerty.jpeg"
+      "Feraz Shere": "https://www.newyorkcomedyclub.com/img/imagetest/feraz-shere-1-jpg-f5900be2-feraz-shere-1-jpg.jpg",
+      "Patrick Haggerty": "https://www.newyorkcomedyclub.com/img/comedians/patrick-haggerty-f1b00c34-main-image.jpg"
+    }
+  },
+  "211254": {
+    "comedians": [
+      "Seth Herzog"
+    ],
+    "photos": {
+      "Seth Herzog": "https://www.newyorkcomedyclub.com/img/comedians/Seth-Headshot-b7fd0a6a-main-image.jpg"
     }
   }
 }
