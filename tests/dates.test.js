@@ -37,7 +37,7 @@ function withZone(zone, fn) {
 
 // src/data.js is half of a split function, so it does not parse alone. Take the two
 // functions by name from the files the build joins, plus the whole date helper.
-function pageDays(iso, zone) {
+function pageRun(iso, zone, names, expr) {
   const list = require('../package.json').scripts.build.match(/cat ([^>]+) >/)[1].trim().split(/\s+/);
   const src = list.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   const helper = list.map((f, i) => (f.endsWith('ny-date.js') ? src[i] : '')).join('');
@@ -47,10 +47,16 @@ function pageDays(iso, zone) {
     assert.ok(m, `${name} not found in the page code`);
     return m[0];
   };
-  const code = `${fixedClock(iso)}\n${helper}\n${fn('getDateRange')}\n${fn('formatDateParam')}
-    JSON.stringify(getDateRange().map(d => [formatDateParam(d), d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()]))`;
+  const code = `${fixedClock(iso)}\n${helper}\n${names.map(fn).join('\n')}\nJSON.stringify(${expr})`;
   return withZone(zone, () => JSON.parse(vm.runInNewContext(code)));
 }
+
+const pageDays = (iso, zone) => pageRun(iso, zone, ['getDateRange', 'formatDateParam'],
+  "getDateRange().map(d => [formatDateParam(d), d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()])");
+
+const TIMES = ['5:30 pm', '9:00 pm', '9:30 pm', '11:55 pm', '12:30 am', '19:00'];
+const pastShows = (iso, zone, date) => pageRun(iso, zone, ['to24h', 'to24hSortable', 'isShowPast'],
+  `${JSON.stringify(TIMES)}.filter(t => isShowPast(${JSON.stringify(date)}, t))`);
 
 async function apiDays(iso, query) {
   const realRequest = https.request;
@@ -153,6 +159,14 @@ test('a viewer in any time zone gets the New York day, and the heading agrees wi
       const [y, m, d] = key.split('-').map(Number);
       assert.equal(shown, `${y}-${m}-${d}`, zone);
     }
+  }
+});
+
+test('a show is past 2 hours after its New York start, and the 12:30 AM show belongs to the evening before', () => {
+  for (const zone of ['America/New_York', 'Asia/Tokyo', 'America/Los_Angeles']) { // 11:23 PM in New York
+    assert.deepEqual(pastShows(LATE, zone, '2026-12-31'), ['5:30 pm', '9:00 pm', '19:00'], zone);
+    assert.deepEqual(pastShows(LATE, zone, '2027-01-01'), [], zone);
+    assert.deepEqual(pastShows(LATE, zone, '2026-12-30'), TIMES, zone);
   }
 });
 

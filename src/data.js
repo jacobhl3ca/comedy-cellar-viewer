@@ -328,16 +328,16 @@ function formatTime(timeStr) {
 }
 
 // ---- Past show filter ----
-// Returns true if a show's start time is 2+ hours ago (should be hidden)
+// Returns true if a show's start time is 2+ hours ago in New York (should be hidden).
+// A venue lists its 12:30 AM show under the evening before, so hours before 5 AM count
+// as 24 and up (to24hSortable): that show stays up all evening.
 function isShowPast(dateStr, timeStr) {
   if (!dateStr || !timeStr) return false;
-  const t24 = to24h(timeStr);
+  const t24 = to24hSortable(timeStr);
   if (!t24) return false;
+  const [y, mo, d] = dateStr.split('-').map(Number);
   const [h, m] = t24.split(':').map(Number);
-  const showDate = new Date(dateStr + 'T00:00:00');
-  showDate.setHours(h, m, 0, 0);
-  const cutoff = new Date(Date.now() - 2 * 60 * 60 * 1000); // 2 hours ago
-  return showDate < cutoff;
+  return Date.UTC(y, mo - 1, d, h, m) < nyWallClock() - 2 * 60 * 60 * 1000;
 }
 
 // ---- Venue normalization ----
