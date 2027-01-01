@@ -177,3 +177,25 @@ test('settings footer links are extensionless', () => {
   assert.match(footer, /href="\/support#feedback"/);
   assert.match(footer, /href="\/privacy"/);
 });
+
+// The Cloudflare Web Analytics beacon was retired; self-hosted Umami covers the
+// site. Venue pages are copies of index.html, so check the source page, the
+// committed copies in public/ and a fresh build-pages run.
+test('no page loads the Cloudflare beacon, and each still has the Umami tag', () => {
+  const pages = [['public/index.html', path.join(ROOT, 'public/index.html')]];
+  for (const e of venues) {
+    const file = `${e.path.slice(1)}.html`;
+    pages.push([`public/${file}`, path.join(ROOT, 'public', file)], [`built ${file}`, path.join(outDir, file)]);
+  }
+  assert.equal(pages.length, 19);
+  for (const [label, file] of pages) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.ok(!/cloudflareinsights|data-cf-beacon/i.test(html), `${label} still loads the Cloudflare beacon`);
+    const umami = html.match(/<script defer src="https:\/\/stats\.hidescore\.com\/script\.js"[^>]*>/g) || [];
+    assert.equal(umami.length, 1, `${label} should carry exactly one Umami tag`);
+    assert.match(umami[0], /data-website-id="[0-9a-f-]{36}"/, label);
+    assert.match(umami[0], /data-before-send="__umamiTagApp"/, label);
+    assert.ok(html.includes('/_vercel/insights/script.js'), `${label} lost Vercel Web Analytics`);
+    assert.ok(html.includes('/_vercel/speed-insights/script.js'), `${label} lost Vercel Speed Insights`);
+  }
+});
