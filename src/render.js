@@ -49,12 +49,11 @@
   // Cap at 12 months out — drops TBD/placeholder events (some sources emit dates 5 years ahead).
   let renderDates = dates;
   if (activeSource === 'all') {
-    const cap = new Date(); cap.setFullYear(cap.getFullYear() + 1);
-    const capStr = cap.toISOString().split('T')[0];
+    const capStr = nyDateKeyNextYear();
     // Floor at today. A source's cache can carry weeks-old dates (NYCC's does) —
     // without this lower bound they sort to the front of the strip and shove the
     // current dates off-screen. Upper cap drops far-future TBD placeholders.
-    const todayStr = formatDateParam(new Date());
+    const todayStr = nyDateKey();
     const inRange = (d) => d && d >= todayStr && d <= capStr;
     // Only union in dates from venues actually shown in the All feed, so a
     // hidden venue's far-future shows don't add date tabs that render empty.
@@ -110,13 +109,7 @@
 
 let moreDaysLoaded = false;
 async function loadMoreDays() {
-  const now = new Date();
-  const extraDates = [];
-  for (let i = 30; i < 60; i++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() + i);
-    extraDates.push(d);
-  }
+  const extraDates = nyDateKeys(30, 60).map(dayFromKey);
   try {
     const resp = await fetchWithTimeout(`${API_BATCH_URL}?days=60&skip=30`, {}, 15000);
     const batchData = await resp.json();
@@ -162,15 +155,14 @@ function renderCalendar() {
   if (!calendarOpen) { picker.style.display = 'none'; return; }
   picker.style.display = 'block';
 
-  const today = new Date();
+  const today = dayFromKey(nyDateKey());
   today.setHours(0,0,0,0);
   const maxDate = new Date(today);
   maxDate.setDate(today.getDate() + 13); // 14 days default
 
   // Hard cap any source's "latest" date at 12 months from today — drops TBD/placeholder events
   // (e.g. SeatGeek emits 2031-03-20 for ongoing shows with no real date yet).
-  const HARD_CAP = new Date(today); HARD_CAP.setFullYear(HARD_CAP.getFullYear() + 1);
-  const capStr = HARD_CAP.toISOString().split('T')[0];
+  const capStr = nyDateKeyNextYear();
   const safeMax = (d) => d && d <= capStr ? d : '';
 
   // Every date that has shows in the ACTIVE source — drives both the max-date
@@ -248,7 +240,7 @@ function renderCalendar() {
       lastYear = cursor.getFullYear();
       html += `<div class="cal-month-label">${monthNames[lastMonth]} ${lastYear}</div>`;
     }
-    const dateStr = cursor.toISOString().split('T')[0];
+    const dateStr = formatDateParam(cursor);
     const isToday = cursor.getTime() === today.getTime();
     const inRange = cursor >= today && cursor <= maxDate;
     const isSelected = calendarSelectedDates.has(dateStr);
@@ -1313,9 +1305,8 @@ function renderTopPick(container) {
 
   // Keep the view focused on the near term: today through +45 days. Drops
   // far-future one-off big shows that would otherwise each own a lone date.
-  const todayStr = formatDateParam(new Date());
-  const capD = new Date(); capD.setDate(capD.getDate() + 45);
-  const capStr = formatDateParam(capD);
+  const todayStr = nyDateKey();
+  const capStr = addDaysToKey(todayStr, 45);
   items = items.filter(item => item.dateStr && item.dateStr >= todayStr && item.dateStr <= capStr);
 
   // Drop past shows and (unless "only sold out") sold-out ones

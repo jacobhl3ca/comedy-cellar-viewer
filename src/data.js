@@ -61,18 +61,12 @@ const STATIC_AVAILABILITY = '/data/availability-cache.json';
 // Availability data — keyed by date, each entry has shows with soldout/seatsLeft
 let availabilityData = {};
 
-function getDateRange() {
-  const dates = [];
-  const now = new Date();
-  for (let i = 0; i < 30; i++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() + i);
-    dates.push(d);
-  }
-  return dates;
-}
+// The next 30 New York days as Dates (dayFromKey in lib/ny-date.js). The key of such a
+// Date is its local year, month and date, so the heading and the key always agree.
+// "Today" = nyDateKey(), never formatDateParam(new Date()).
+function getDateRange() { return nyDateKeys(0, 30).map(dayFromKey); }
 
-function formatDateParam(d) { return d.toISOString().split('T')[0]; }
+function formatDateParam(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function getDayName(d) { return d.toLocaleDateString('en-US', { weekday: 'short' }); }
 function getDateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
 // Schedule-section header. Append the year for non-current-year dates so
@@ -334,16 +328,16 @@ function formatTime(timeStr) {
 }
 
 // ---- Past show filter ----
-// Returns true if a show's start time is 2+ hours ago (should be hidden)
+// Returns true if a show's start time is 2+ hours ago in New York (should be hidden).
+// A venue lists its 12:30 AM show under the evening before, so hours before 5 AM count
+// as 24 and up (to24hSortable): that show stays up all evening.
 function isShowPast(dateStr, timeStr) {
   if (!dateStr || !timeStr) return false;
-  const t24 = to24h(timeStr);
+  const t24 = to24hSortable(timeStr);
   if (!t24) return false;
+  const [y, mo, d] = dateStr.split('-').map(Number);
   const [h, m] = t24.split(':').map(Number);
-  const showDate = new Date(dateStr + 'T00:00:00');
-  showDate.setHours(h, m, 0, 0);
-  const cutoff = new Date(Date.now() - 2 * 60 * 60 * 1000); // 2 hours ago
-  return showDate < cutoff;
+  return Date.UTC(y, mo - 1, d, h, m) < nyWallClock() - 2 * 60 * 60 * 1000;
 }
 
 // ---- Venue normalization ----
