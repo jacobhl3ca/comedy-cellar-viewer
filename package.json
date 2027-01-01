@@ -25,11 +25,11 @@
     "@capacitor/android": "8.7.2",
     "@capacitor/cli": "^8.7.2",
     "@capacitor/core": "^8.7.2",
-    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/haptics": "^8.0.3",
     "@capacitor/ios": "^8.7.2",
     "@capacitor/local-notifications": "^8.3.2",
-    "@capacitor/share": "^8.0.1",
-    "@upstash/redis": "^1.37.0",
+    "@capacitor/share": "^8.0.4",
+    "@upstash/redis": "^1.41.1",
     "@vercel/kv": "^3.0.0"
   },
   "devDependencies": {
