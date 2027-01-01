@@ -454,17 +454,11 @@ function viewSourceFromPath() {
 // /cellar?date=2026-08-16 shareable and bookmarkable, and it survives a
 // tab switch (syncUrlToSource preserves the search).
 // Also accepts ?date=today and ?date=tomorrow.
-function localISODate(offsetDays) {
-  const d = new Date();
-  if (offsetDays) d.setDate(d.getDate() + offsetDays);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 function dateParamFromUrl() {
   const raw = (new URLSearchParams(window.location.search).get('date') || '').trim().toLowerCase();
   if (!raw) return null;
-  if (raw === 'today') return localISODate(0);
-  if (raw === 'tomorrow') return localISODate(1);
+  if (raw === 'today') return nyDateKey();
+  if (raw === 'tomorrow') return addDaysToKey(nyDateKey(), 1);
   if (raw === 'all') return 'all';
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
 }
@@ -1124,17 +1118,12 @@ async function refreshShowsInPlace() {
 
   // Resolve "schedule day" setting → activeDate value.
   function resolveScheduleDay(value){
-    const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const now = new Date();
-    if (value === 'today') return fmt(now);
-    if (value === 'tomorrow') { const t = new Date(now); t.setDate(t.getDate()+1); return fmt(t); }
+    const today = nyDateKey();
+    if (value === 'today') return today;
+    if (value === 'tomorrow') return addDaysToKey(today, 1);
     if (value === 'weekend') {
-      const d = new Date(now);
-      const dow = d.getDay(); // 0=Sun, 6=Sat
-      if (dow === 0 || dow === 6) return fmt(d);
-      const daysUntilSat = (6 - dow + 7) % 7;
-      d.setDate(d.getDate() + daysUntilSat);
-      return fmt(d);
+      const dow = dayFromKey(today).getDay(); // 0=Sun, 6=Sat
+      return dow === 0 ? today : addDaysToKey(today, 6 - dow);
     }
     return 'all';
   }

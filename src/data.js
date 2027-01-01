@@ -61,18 +61,12 @@ const STATIC_AVAILABILITY = '/data/availability-cache.json';
 // Availability data — keyed by date, each entry has shows with soldout/seatsLeft
 let availabilityData = {};
 
-function getDateRange() {
-  const dates = [];
-  const now = new Date();
-  for (let i = 0; i < 30; i++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() + i);
-    dates.push(d);
-  }
-  return dates;
-}
+// The next 30 New York days as Dates (dayFromKey in lib/ny-date.js). The key of such a
+// Date is its local year, month and date, so the heading and the key always agree.
+// "Today" = nyDateKey(), never formatDateParam(new Date()).
+function getDateRange() { return nyDateKeys(0, 30).map(dayFromKey); }
 
-function formatDateParam(d) { return d.toISOString().split('T')[0]; }
+function formatDateParam(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function getDayName(d) { return d.toLocaleDateString('en-US', { weekday: 'short' }); }
 function getDateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
 // Schedule-section header. Append the year for non-current-year dates so

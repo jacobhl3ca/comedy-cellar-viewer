@@ -41,7 +41,7 @@ npm run build && npx serve public -p 3000
 npm run build
 ```
 
-Concatenates `src/jazz.js → native.js → prefs.js → data.js → render.js → ui.js → init.js → account.js` into `public/app.js`, minifies via Terser + CleanCSS, then updates the cache-bust hash in `public/index.html`.
+Concatenates `lib/ny-date.js → src/jazz.js → native.js → prefs.js → data.js → render.js → ui.js → init.js → account.js` into `public/app.js`, minifies via Terser + CleanCSS, then updates the cache-bust hash in `public/index.html`.
 
 ## Environment variables
 
@@ -58,7 +58,7 @@ Concatenates `src/jazz.js → native.js → prefs.js → data.js → render.js �
 
 Deployed to Vercel. `public/` is the static output directory; `api/` contains serverless functions deployed automatically.
 
-- **Nightly Prebake** (GitHub Actions, `.github/workflows/prebake.yml`) — runs at 3 am and 6 pm ET. `scripts/prebake.js` pulls every venue's lineups, downloads new headshots, fills missing bios, and commits the refreshed `public/data/` + `public/photos/`. That push redeploys the site, so pages load from static JSON with no function calls at runtime.
+- **Nightly Prebake** (GitHub Actions, `.github/workflows/prebake.yml`) — set for 7:23 and 21:47 UTC (GitHub can start it hours late). `scripts/prebake.js` pulls every venue's lineups, downloads new headshots, fills missing bios, and commits the refreshed `public/data/` + `public/photos/`. That push redeploys the site, so pages load from static JSON with no function calls at runtime.
 - **Daily at 14:00 UTC** (Vercel cron, `vercel.json`) — `api/cron/check-alerts.js` checks upcoming lineups and emails subscribers whose watched comedians are newly listed.
 - `api/cron/scrape-venues.js` (Comedy Cellar residency/venue changes) is kept but not on a schedule.
 

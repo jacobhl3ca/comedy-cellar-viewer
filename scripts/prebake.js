@@ -22,6 +22,7 @@ const path = require('path');
 // applyStandupnyEnrichment merges the committed poster-OCR names/photos.
 const { scrapeUnionHall, applyStandupnyEnrichment, nyccExtractLineup, nyccDecode: _nyccDecode } = require('../lib/club-scrapers');
 const { writeShowCache, todayInNY } = require('./lib/keep-last-good');
+const { nyDateKeys, nyDateKeyNextYear } = require('../lib/ny-date');
 
 
 const ROOT = path.resolve(__dirname, '..');
@@ -263,12 +264,7 @@ async function scrapeCellar() {
   const comedians = new Map(); // name -> { photoUrl, tagline }
   const batchResults = {}; // dateStr -> raw API response (saved as static JSON)
 
-  const dates = [];
-  for (let i = 0; i < 30; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() + i);
-    dates.push(d.toISOString().split('T')[0]);
-  }
+  const dates = nyDateKeys(0, 30);
 
   for (const dateStr of dates) {
     try {
@@ -844,8 +840,7 @@ function mergeEvents(seatgeekEvents, ticketmasterEvents) {
     }
   });
   // Filter out non-comedy acts AND placeholder dates beyond 12 months (SeatGeek emits 5-yr-out dates for TBD shows).
-  const cap12mo = new Date(); cap12mo.setFullYear(cap12mo.getFullYear() + 1);
-  const cap12moStr = cap12mo.toISOString().split('T')[0];
+  const cap12moStr = nyDateKeyNextYear();
   const filtered = merged.filter(evt => {
     const title = (evt.title || '').toLowerCase();
     const performers = (evt.performers || '').toLowerCase();
@@ -1043,13 +1038,7 @@ async function scrapeAvailability() {
     // rendered as "Reserve" — the UI can't tell "not sold out" from "never checked".
     // The reservation API answers well past 30 days (verified out to ~60), so the
     // window is now the lineup window; days the API has no shows for come back [].
-    const dates = [];
-    const now = new Date();
-    for (let i = 0; i < AVAILABILITY_DAYS; i++) {
-      const d = new Date(now);
-      d.setDate(now.getDate() + i);
-      dates.push(d.toISOString().split('T')[0]);
-    }
+    const dates = nyDateKeys(0, AVAILABILITY_DAYS);
 
     const results = {};
     const failed = [];

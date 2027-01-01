@@ -13,9 +13,11 @@
 - Before changes, read `README.md`, `BACKLOG.md`, and any touched `api/`, `src/`, or `scripts/` files.
 - Run `npm run build` after frontend/source changes; it also bakes jazz data, concatenates source files, minifies JS/CSS, and cache-busts `public/index.html`.
 - Use `npm run dev:vercel` when API behavior must be exercised locally; static preview is `npm run dev`.
-- Keep concat order intact unless deliberately changing the boot pipeline: `jazz.js`, `native.js`, `prefs.js`, `data.js`, `render.js`, `ui.js`, `init.js`, `account.js`.
+- Keep concat order intact unless deliberately changing the boot pipeline: `lib/ny-date.js`, `jazz.js`, `native.js`, `prefs.js`, `data.js`, `render.js`, `ui.js`, `init.js`, `account.js`.
 
 ## Guardrails
+
+- "Today" and day lists come from `lib/ny-date.js` (New York days), in the page, the bake and the API. Never `toISOString()` for a day: that is UTC, and it is tomorrow from 7 PM ET.
 
 - Do not commit or print env vars for SeatGeek, Ticketmaster, Upstash, Resend, or cron secrets.
 - Do not split or reorder source files casually; previous bugs came from concat-order assumptions.
