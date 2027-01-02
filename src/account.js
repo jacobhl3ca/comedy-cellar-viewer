@@ -63,6 +63,7 @@
 
   function renderAuth(auth){
     signedIn = Boolean(auth?.signedIn);
+    window.__tonightNycSignedIn = signedIn; // refreshAlerts in prefs.js
     const appleAvailable = auth?.providers?.apple !== false && (!isNative() || !!nativeAppleBridge());
     const googleAvailable = auth?.providers?.google === true && (!isNative() || !!nativeGoogleBridge());
     const emailAvailable = auth?.providers?.email === true;
@@ -241,7 +242,6 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           identityToken: result?.identityToken,
-          email: result?.email || null,
           nonce,
           link: Boolean(link),
         }),
@@ -298,21 +298,27 @@
     }
   }
 
+  // Without a code: mail one. With a code: sign in with it.
+  async function postEmailCode(email, code){
+    const verifying = code !== undefined;
+    const response = await fetch(verifying ? '/api/auth/email/verify' : '/api/auth/email/request', {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code }),
+    });
+    if (response.ok) return;
+    if (response.status === 429) throw new Error('Too many tries. Wait a little and try again.');
+    if (verifying && response.status === 401) throw new Error('That code is wrong or expired.');
+    if (verifying && response.status === 409) throw new Error('That email has its own account here. Sign out in Settings, then try again.');
+    throw new Error(verifying ? 'Could not verify that code.' : 'Could not send a code.');
+  }
+
   async function emailCodeStep(event){
     event.preventDefault();
     const verifying = emailCodeRow?.hidden === false;
     const button = verifying ? emailVerifyBtn : emailSendBtn;
     button && (button.disabled = true);
     try {
-      const response = await fetch(verifying ? '/api/auth/email/verify' : '/api/auth/email/request', {
-        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput?.value || '', code: verifying ? emailCode?.value || '' : undefined }),
-      });
-      if (!response.ok) {
-        if (response.status === 429) throw new Error('Too many tries. Wait a little and try again.');
-        if (verifying && response.status === 401) throw new Error('That code is wrong or expired.');
-        throw new Error(verifying ? 'Could not verify that code.' : 'Could not send a code.');
-      }
+      await postEmailCode(emailInput?.value || '', verifying ? emailCode?.value || '' : undefined);
       if (verifying) {
         window.location.reload();
         return;
@@ -327,6 +333,83 @@
     } finally {
       button && (button.disabled = false);
     }
+  }
+
+  // ---- The email step of an alert: the same code sign-in, in its own dialog ----
+  const alertOverlay = document.getElementById('alert-confirm-overlay');
+  const alertEmail = document.getElementById('alert-confirm-email');
+  const alertCode = document.getElementById('alert-confirm-code');
+  const alertSubmit = document.getElementById('alert-confirm-submit');
+  const alertChange = document.getElementById('alert-confirm-change');
+  const alertStatus = document.getElementById('alert-confirm-status');
+  let finishAlertConfirm = null;
+
+  function setAlertStatus(message, error){
+    alertStatus.textContent = message;
+    alertStatus.classList.toggle('account-error', Boolean(error));
+  }
+
+  function showAlertStep(codeSent){
+    alertEmail.readOnly = codeSent;
+    alertCode.hidden = !codeSent;
+    alertCode.required = codeSent;
+    alertCode.value = '';
+    alertChange.hidden = !codeSent;
+    alertSubmit.textContent = codeSent ? 'Verify code' : 'Email me a code';
+    setAlertStatus(codeSent ? 'Check your email for a six-digit code.' : '');
+    (codeSent ? alertCode : alertEmail).focus();
+  }
+
+  // Gives the confirmed address, or null when the person closes the dialog.
+  window.confirmAlertEmail = (email) => new Promise((resolve) => {
+    finishAlertConfirm = resolve;
+    alertEmail.value = email || '';
+    alertOverlay.classList.remove('hidden');
+    showAlertStep(false);
+  });
+
+  function closeAlertConfirm(email){
+    alertOverlay.classList.add('hidden');
+    finishAlertConfirm?.(email);
+    finishAlertConfirm = null;
+  }
+
+  async function alertConfirmStep(event){
+    event.preventDefault();
+    const codeSent = !alertCode.hidden;
+    alertSubmit.disabled = true;
+    try {
+      await postEmailCode(alertEmail.value, codeSent ? alertCode.value : undefined);
+      if (codeSent) {
+        await joinAccount().catch(() => {});
+        closeAlertConfirm(alertEmail.value.trim());
+      } else showAlertStep(true);
+    } catch (caught) {
+      setAlertStatus(caught?.message || 'That did not work. Please try again.', true);
+    } finally {
+      alertSubmit.disabled = false;
+    }
+  }
+
+  // Someone who came to set an alert did not ask to swap this device's picks
+  // for the account's, which is what pullRemote does. Keep both.
+  async function joinAccount(){
+    const me = await fetch('/api/me', { credentials: 'include', headers: tnHeaders() });
+    renderAuth(await me.json());
+    const response = await fetch('/api/prefs', { credentials: 'include', headers: tnHeaders() });
+    if (!response.ok) throw new Error(`sync failed: ${response.status}`);
+    const { sync } = await response.json();
+    if (sync) {
+      const local = localPayload();
+      const placed = new Set(Object.values(local.prefs).flat());
+      const prefs = {};
+      for (const list of ['faves', 'skips', 'likes']) {
+        prefs[list] = [...local.prefs[list], ...(sync.prefs?.[list] || []).filter((name) => !placed.has(name))];
+      }
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...sync.settings, ...local.settings }));
+    }
+    await pushNow(false);
   }
 
   async function signOut(){
@@ -346,6 +429,9 @@
 
   signInBtn?.addEventListener('click', () => signIn(false));
   googleBtn?.addEventListener('click', () => signInGoogle(false));
+  document.getElementById('alert-confirm-form')?.addEventListener('submit', alertConfirmStep);
+  document.getElementById('alert-confirm-close')?.addEventListener('click', () => closeAlertConfirm(null));
+  alertChange?.addEventListener('click', () => showAlertStep(false));
   emailForm?.addEventListener('submit', emailCodeStep);
   emailChangeBtn?.addEventListener('click', () => {
     if (emailRequestRow) emailRequestRow.hidden = false;
@@ -384,6 +470,8 @@
       if (!response.ok) throw new Error('auth unavailable');
       const auth = await response.json();
       renderAuth(auth);
+      // The mail's "Manage alerts" link opens My Comedians before this answer.
+      if (auth.signedIn && window.location.hash === '#alerts') refreshAlerts();
       if (auth.signedIn) await pullRemote();
     } catch {
       renderAuth({ signedIn: false, providers: { apple: false, google: false, email: false } });

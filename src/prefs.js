@@ -271,7 +271,9 @@ async function enrichBiosFromWikipedia() {
   }
 }
 
-// ---- Alerts (localStorage + backend sync) ----
+// ---- Email alerts ----
+// The list on the server belongs to a confirmed email address (api/alerts.js).
+// This device keeps a copy, so the bells show without a request.
 const ALERTS_KEY = 'cellar-tonight-alerts';
 
 function loadAlerts() {
@@ -279,44 +281,62 @@ function loadAlerts() {
   catch { return { email: '', comedians: [] }; }
 }
 
-function saveAlerts(alerts) {
-  localStorage.setItem(ALERTS_KEY, JSON.stringify(alerts));
-  // Sync to backend if email is set
-  if (alerts.email) {
-    fetch('/api/alerts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: alerts.email, comedians: alerts.comedians }),
-    }).catch(() => {});
-  }
+function storeAlerts({ email, comedians }) {
+  localStorage.setItem(ALERTS_KEY, JSON.stringify({ email, comedians }));
 }
 
 function isAlerted(name) { return loadAlerts().comedians.includes(name); }
 
-function toggleAlert(name) {
-  const alerts = loadAlerts();
-  if (alerts.comedians.includes(name)) {
-    alerts.comedians = alerts.comedians.filter(n => n !== name);
-  } else {
-    alerts.comedians.push(name);
+let alertSaves = Promise.resolve();
+
+// Saves one change, { add: [names] } or { remove: [names] }, after any earlier
+// one. Gives true once the server has it, false when the person closed the
+// email step or the save failed.
+function saveAlertChange(change, email) {
+  alertSaves = alertSaves.then(() => sendAlertChange(change, email)).catch(() => {
+    alert('Could not save your alerts. Please try again.');
+    return false;
+  });
+  return alertSaves;
+}
+
+async function sendAlertChange(change, newEmail) {
+  const post = (email, body) => fetch('/api/alerts', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, email: email || undefined }),
+  });
+  const local = loadAlerts();
+  const email = newEmail || local.email;
+  let response = await post(email, change);
+  // Not signed in, or signed in with another address: confirm this one once.
+  if (response.status === 401 || response.status === 403) {
+    const confirmed = await window.confirmAlertEmail(email);
+    if (!confirmed) return false;
+    // The address can be a new one, so the alerts this device has go along.
+    response = await post(confirmed, { ...change, add: [...local.comedians, ...(change.add || [])] });
   }
-  saveAlerts(alerts);
+  if (!response.ok) throw new Error(`alerts: ${response.status}`);
+  storeAlerts(await response.json());
+  return true;
 }
 
-function setAlertEmail(email) {
-  const alerts = loadAlerts();
-  alerts.email = email;
-  saveAlerts(alerts);
+// Signed in, My Comedians shows the server's list: it can have changed on
+// another device, or stopped from the mail.
+async function refreshAlerts() {
+  if (!window.__tonightNycSignedIn) return;
+  const response = await fetch('/api/alerts', { credentials: 'include' }).catch(() => null);
+  if (!response?.ok) return;
+  const saved = await response.json();
+  const local = loadAlerts();
+  // This device's alerts can be on another address than the account's.
+  if (local.email ? local.email.toLowerCase() !== saved.email.toLowerCase() : !saved.comedians.length) return;
+  storeAlerts(saved);
+  renderModal(document.getElementById('comedian-search')?.value || '');
 }
 
-function getAlertEmail() {
-  return loadAlerts().email || '';
-}
-
-function removeAlert(name) {
-  const alerts = loadAlerts();
-  alerts.comedians = alerts.comedians.filter(n => n !== name);
-  saveAlerts(alerts);
-  const search = document.getElementById('comedian-search')?.value || '';
-  renderModal(search);
+async function removeAlert(name) {
+  await saveAlertChange({ remove: [name] });
+  renderModal(document.getElementById('comedian-search')?.value || '');
 }

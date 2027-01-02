@@ -1233,6 +1233,8 @@ html.native-app .app-store-badge-link { display: none; }
 .settings-legal a { color: var(--text-dim); text-decoration: underline; }
 .settings-legal span { margin: 0 6px; opacity: .65; }
 .account-status.account-error { color: var(--accent); }
+.alert-confirm-modal { max-width: 400px; }
+.alert-confirm-modal .account-email-form { margin: 0; padding: 14px 20px 16px; }
 
 .settings-import-row { display: flex; gap: 8px; }
 .settings-import-row .modal-search { flex: 1; }

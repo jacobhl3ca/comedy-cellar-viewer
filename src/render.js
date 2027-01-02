@@ -2178,14 +2178,10 @@ function expandBioInPanel(link) {
   }
 }
 
-function toggleAlertBtn(name, btn) {
-  // Prompt for email on first alert if not set
-  if (!isAlerted(name) && !getAlertEmail()) {
-    const email = prompt('Enter your email to get notified when this comedian is in an upcoming lineup:');
-    if (!email || !email.includes('@')) return;
-    setAlertEmail(email.trim());
-  }
-  toggleAlert(name);
+async function toggleAlertBtn(name, btn) {
+  btn.disabled = true;
+  await saveAlertChange(isAlerted(name) ? { remove: [name] } : { add: [name] });
+  btn.disabled = false;
   const alerted = isAlerted(name);
   btn.classList.toggle('is-alert', alerted);
   btn.title = alerted ? 'Turn off email alerts' : 'Email me when this comedian is booked';
@@ -2910,6 +2906,7 @@ window.renderComedianDirectory = renderComedianDirectory;
 function openModal() {
   document.getElementById('modal-overlay').classList.remove('hidden');
   renderModal();
+  refreshAlerts();
   if (window.va) window.va('event', { name: 'modal_open' });
 }
 

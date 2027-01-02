@@ -250,9 +250,14 @@
   document.getElementById('modal-overlay').addEventListener('click', e => {
     if (e.target === e.currentTarget) closeModal();
   });
-  // Escape closes whichever modal overlay is open (My Comedians / Settings).
+  // Escape closes whichever modal overlay is on top (alert email / My Comedians / Settings).
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    const alertConfirm = document.getElementById('alert-confirm-overlay');
+    if (alertConfirm && !alertConfirm.classList.contains('hidden')) {
+      document.getElementById('alert-confirm-close')?.click();
+      return;
+    }
     const myComedians = document.getElementById('modal-overlay');
     if (myComedians && !myComedians.classList.contains('hidden')) { closeModal(); return; }
     const appSettings = document.getElementById('app-settings-overlay');
@@ -263,14 +268,19 @@
   document.getElementById('comedian-search').addEventListener('input', e => {
     renderModal(e.target.value);
   });
-  document.getElementById('save-alert-email')?.addEventListener('click', () => {
-    const email = document.getElementById('alert-email')?.value?.trim();
-    if (email && email.includes('@')) {
-      setAlertEmail(email);
-      const btn = document.getElementById('save-alert-email');
-      btn.textContent = 'Saved!';
-      setTimeout(() => { btn.textContent = 'Save'; }, 1500);
-    }
+  document.getElementById('save-alert-email')?.addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    const input = document.getElementById('alert-email');
+    const email = input.value.trim();
+    if (!email.includes('@')) return;
+    btn.disabled = true;
+    const saved = await saveAlertChange({ add: loadAlerts().comedians }, email);
+    btn.disabled = false;
+    if (!saved) return;
+    input.value = loadAlerts().email;
+    renderModal(document.getElementById('comedian-search').value);
+    btn.textContent = 'Saved!';
+    setTimeout(() => { btn.textContent = 'Save'; }, 1500);
   });
   document.getElementById('reset-prefs').addEventListener('click', () => {
     if (confirm('Reset all favorites and skips?')) {
