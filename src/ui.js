@@ -111,7 +111,7 @@ function updateFooterInfo() {
   if (activeSource === 'cellar') {
     el.innerHTML = `
       <p class="footer-venue-detail">Nearby parking: Minetta / W 3rd St — between 6th Ave &amp; MacDougal</p>
-      <p class="footer-venue-detail">Cover: $0 (2-drink minimum, ~$12-15/drink). Cash &amp; card accepted.</p>
+      <p class="footer-venue-detail">Cover: $25 + 2-item minimum. Cash &amp; card accepted.</p>
       <p class="footer-venue-detail">Shows are about 1 hour 15 min (5-7 comics). Arrive 15 min early — seats are first-come in your reservation group.</p>
       <p class="footer-venue-detail">3 rooms: MacDougal St (original), Village Underground (bigger stage), Fat Black Pussycat (intimate)</p>
       <p class="footer-venue-detail"><a href="https://www.google.com/maps/search/?api=1&query=Comedy%20Cellar%20NYC" target="_blank" rel="noopener" onclick="trackMap('cellar')">Map &amp; directions</a></p>
