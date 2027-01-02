@@ -249,6 +249,18 @@ async function verifyGoogleToken(token, audience) {
   return claims;
 }
 
+// The signed token is the only source of a sign-in email. An address that came
+// with the request, or one the provider did not verify, would open the account
+// of whoever owns it. Apple sends email_verified as true or "true".
+function verifiedIdentity(provider, claims) {
+  const emailVerified = claims.email_verified === true || claims.email_verified === 'true';
+  return {
+    sub: `${provider}:${claims.sub}`,
+    email: emailVerified && typeof claims.email === 'string' ? claims.email.toLowerCase() : null,
+    emailVerified,
+  };
+}
+
 function uidForSub(sub) {
   return crypto.createHmac('sha256', process.env.SESSION_SECRET).update(`uid:${sub}`).digest('hex').slice(0, 24);
 }
@@ -517,7 +529,7 @@ async function handleCallback(req, res) {
   }
   const store = getStore();
   if (!store) return redirect(res, 303, '/?auth_error=store_not_configured');
-  const identity = { sub: `apple:${claims.sub}`, email: claims.email || null, emailVerified: true };
+  const identity = verifiedIdentity('apple', claims);
   const account = await resolveAccount(store, identity, state.linkUid || null).catch(() => null);
   if (!account) return redirect(res, 303, '/?auth_error=identity_link');
   const session = makeSession({
@@ -548,7 +560,7 @@ async function handleNative(req, res) {
     const current = readSession(req);
     if (current) linkUid = (await resolveAccount(store, { sub: current.sub, email: current.email, emailVerified: true })).uid;
   }
-  const identity = { sub: `apple:${claims.sub}`, email: claims.email || body.email || null, emailVerified: true };
+  const identity = verifiedIdentity('apple', claims);
   let account;
   try { account = await resolveAccount(store, identity, linkUid); }
   catch { return json(res, 409, { error: 'identity_already_linked' }); }
@@ -633,11 +645,7 @@ async function handleGoogleCallback(req, res) {
   if (!claims || claims.nonce !== state.nonce) return redirect(res, 303, '/?auth_error=bad_identity');
   const store = getStore();
   if (!store) return redirect(res, 303, '/?auth_error=store_not_configured');
-  const identity = {
-    sub: `google:${claims.sub}`,
-    email: typeof claims.email === 'string' ? claims.email.toLowerCase() : null,
-    emailVerified: claims.email_verified === true || claims.email_verified === 'true',
-  };
+  const identity = verifiedIdentity('google', claims);
   let account;
   try { account = await resolveAccount(store, identity, state.linkUid || null); }
   catch { return redirect(res, 303, '/?auth_error=identity_already_linked'); }
@@ -904,6 +912,17 @@ module.exports = {
   handleMe,
   handleNative,
   handlePrefs,
+  // For the alert routes (server/alert-store.js, api/alerts.js).
+  getStore,
+  json,
+  jsonBody,
+  makeSignedToken,
+  mutationAllowed,
+  normalizeEmail,
+  privateIndex,
+  rateLimited,
+  readSession,
+  readSignedToken,
   _test: {
     cleanSyncPayload, makeSignedToken, readSignedToken, safeReturnTo,
     normalizeEmail, timingSafeHashMatch,

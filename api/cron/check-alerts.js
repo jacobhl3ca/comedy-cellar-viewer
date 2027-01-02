@@ -3,6 +3,7 @@
 // Runs daily via Vercel cron (vercel.json).
 
 const { Redis } = require('@upstash/redis');
+const { stopLink } = require('../../server/alert-store');
 
 const BASE = 'https://tonightnyc.com';
 const NOTIFIED_TTL_SECONDS = 60 * 60 * 24 * 60; // 60 days — long enough that a future-dated show won't re-fire before it passes
@@ -144,7 +145,7 @@ async function collectListings() {
   return listings;
 }
 
-async function sendEmail(to, subject, html) {
+async function sendEmail(to, subject, html, stop) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.log(`[alert-check] No RESEND_API_KEY — would email ${to}: ${subject}`);
@@ -159,6 +160,11 @@ async function sendEmail(to, subject, html) {
         to,
         subject,
         html,
+        // The mail app's own "Unsubscribe" button posts to the same link.
+        headers: stop ? {
+          'List-Unsubscribe': `<${stop}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        } : undefined,
       }),
     });
     if (!resp.ok) console.error(`[alert-check] Resend HTTP ${resp.status}`);
@@ -234,6 +240,7 @@ module.exports = async (req, res) => {
         ? `${namesShort} +${moreCount} more newly booked`
         : `${namesShort} newly booked in NYC`;
 
+      const stop = stopLink(email);
       let html = `<div style="font-family:-apple-system,sans-serif;max-width:540px;margin:0 auto;color:#111;">`;
       html += `<h2 style="color:#e63636;margin-bottom:4px;">New listings for your comedians</h2>`;
       html += `<p style="color:#666;font-size:13px;margin-top:0;">Newly added to NYC lineups since your last alert.</p>`;
@@ -249,10 +256,10 @@ module.exports = async (req, res) => {
         html += `</ul>`;
       }
       html += `<p style="margin-top:20px;"><a href="https://tonightnyc.com" style="color:#e63636;">Open Tonight NYC →</a></p>`;
-      html += `<p style="font-size:11px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px;">You're getting this because you set alerts on Tonight NYC. You'll only be notified once per show. <a href="https://tonightnyc.com/#alerts" style="color:#888;">Manage alerts</a></p>`;
+      html += `<p style="font-size:11px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px;">You're getting this because you set alerts on Tonight NYC. You'll only be notified once per show. <a href="https://tonightnyc.com/#alerts" style="color:#888;">Manage alerts</a>${stop ? ` · <a href="${stop}" style="color:#888;">Stop these emails</a>` : ''}</p>`;
       html += `</div>`;
 
-      const sent = await sendEmail(email, subject, html);
+      const sent = await sendEmail(email, subject, html, stop);
       if (sent) {
         emailsSent++;
         await Promise.all(
