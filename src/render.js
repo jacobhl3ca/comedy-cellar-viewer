@@ -2185,6 +2185,8 @@ async function toggleAlertBtn(name, btn) {
   const alerted = isAlerted(name);
   btn.classList.toggle('is-alert', alerted);
   btn.title = alerted ? 'Turn off email alerts' : 'Email me when this comedian is booked';
+  // New lineups can draw the list again during the email step; this bell is then off the page.
+  if (!btn.isConnected) renderShows();
 }
 
 // Global filter state for comedian filtering
